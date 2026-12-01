@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "Universal Farkas No-Go for Character-Positive SU(N>=5) Actions & Heat-Kernel Escape, Cubic-Free K_4 2-Loop Sunset Absorption & Balaban Exponent Upgrade, Non-Flat O'Neill Center-Vortex Invariance, and Antipodal Cut-Locus Obstruction of Lie-Group Polchinski-BBD Flow"
+message: "If you use this code, Lean 4 proofs, or exact certificates, please cite this repository."
+type: software
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/lluiseriksson/ym-d4-farkas-k4-polchinski-barriers"

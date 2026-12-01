@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\hypersetup{colorlinks=true, linkcolor=blue!65!black, citecolor=blue!65!black, urlcolor=blue!65!black}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\Vext}{V_{\mathrm{ext}}}
+
+\title{\textbf{Universal Farkas No-Go for Character-Positive $\SU(N\ge 5)$ Actions \& Heat-Kernel Escape, Cubic-Free $K_4$ 2-Loop Sunset Absorption \& Balaban Exponent Upgrade, Non-Flat O'Neill Center-Vortex Invariance, and Antipodal Cut-Locus Obstruction of Lie-Group Polchinski--BBD Flow}}
+\author{Llu\'is Eriksson}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove four exact theorems and two sharp structural obstructions advancing the 4D $D_4$ index-4 lattice Yang--Mills program.
+First, via the universal Casimir identity $\gamma_1(S_R) = \frac{N(C_2(R)-N)}{2}$ and second-lowest Casimir bound $C_2(R) \ge C_2(\Lambda^2) = \frac{2(N-2)(N+1)}{N} > N$, we establish a universal rational Farkas impossibility certificate $(1,\frac{1}{2})$: for every $N \ge 5$ and every normalized character-positive linear action $S = \sum_{R\neq\mathrm{triv}} w_R S_R$ ($w_R \ge 0$), $N\cdot\Hess S(\zeta_N I_N) + \frac{1}{2}\gamma_1(S) \ge \frac{\sqrt{5}-2}{4} > 0$, proving that no linear character-positive action can simultaneously remove center local minima and avoid $C_V$ overshoot for $N \ge 5$ (while $\SU(4)$ admits the exact feasible window $\lambda\in(0,\frac{3}{5}]$). By contrast, the Boltzmann-level character-positive heat kernel $K_t(U)$ escapes the barrier on $\SU(5)$ for all $\beta > 2.3699$ with $0.000\%$ overshoot of $C_V^{\mathrm{dual}}$.
+Second, we compute the exact all-$N$ 2-loop free energy $F_2(K_4, \Vext) = \frac{(N^2-1)(3N^2-8N+3)}{128}$ and $F_2(K_4, S_W) = \frac{(N^2-1)(2N^2-9)}{64N}$ on the index-4 $K_4$ cell, proving exact gauge invariance ($T_{\mathrm{path}} \equiv T_{\mathrm{star}}$) via algebraic absorption of the cubic sunset $+\frac{1}{32}N(N^2-1)$ into local tadpoles, alongside exact global non-linear coercivity SOS identities on $\SU(N)^3$ ($Q \ge \frac{7}{12}\sum\|x_i\|^2$ via $LDL^\top$) that upgrade the large-field suppression barrier from $\exp(-c/g^{2/3})$ ($\mathbb{Z}^4$ $B_2$) to $\exp(-c/g)$ ($K_4$ $T_{\mathrm{path}}$), expanding the 1-step Balaban contraction radius $g_{\mathrm{small}}$ by $16{,}200\times$--$78{,}300\times$.
+Third, we prove exact center-vortex invariance $\Ric_{\mathrm{BE}}^{\mathrm{phys}}(z\cdot U) \equiv \Ric_{\mathrm{BE}}^{\mathrm{phys}}(U)$ of O'Neill--Faddeev--Popov gauge-orbit curvature for all graphs and $\SU(N)$, plus exact rational non-flat $K_4$ minima ($\frac{41}{20}$ on $M_{\mathrm{root}}$, $\frac{7}{3}$ on $M_{\mathrm{full}}$, $\beta_c(M_{\mathrm{full}}) = 1.8744$, $4.07\times$ over $P$).
+Fourth, we derive the exact Riemannian Polchinski--BBD heat-flow LSI bound---achieving $400\times$--$2000\times$ gains over Holley--Stroock at physical intermediate $\SU(3)$ ($\beta = 6$--$10$)---but prove an exact Antipodal Cut-Locus Burgers-Shock Obstruction at large $\beta$: a caustic at $-I$ ($t_*=\frac{\pi}{4\beta}$, $m_{\mathrm{worst}}\sim -\frac{1}{3}\beta^2$) forces $\lim_{\beta\to\infty}\frac{\log C_{\mathrm{LS}}^{\mathrm{BBD}}}{\beta} = \frac{8}{3} > 2$ on $\SU(2)$ ($\frac{16}{9} > \frac{3}{2}$ on $\SU(3)$), alongside a crisp 3-wall no-go for conditional $\mathbb{Z}_2|\SO(3)$ disintegration ($\beta_*^{\mathbb{Z}^4} \approx 0.97$, $\beta_*^{D_4} \approx 0.63$).
+All core algebraic claims are machine-checked in Lean 4.36.0 (9/9 theorems, 0 \texttt{sorry}, 0 \texttt{Classical.choice}), an AST-pure zero-float $\mathbb{Z}/\mathbb{Q}$ verifier (\texttt{SHA256-16: b90f74689ab456ad}), and 5/5 adversarial \texttt{pytest} checks. This paper does not solve the 4D continuum Yang--Mills Millennium Problem.
+\end{abstract}
+
+\section{Universal Farkas Impossibility Theorem and Heat-Kernel Escape}
+
+Normalize each nontrivial irrep action on $\SU(N)$ by $S_R(U) = \frac{1}{N h_R}(1 - \RePart\chi_R(U)/d_R)$ ($h_R = \frac{C_2(R)}{N^2-1}$, $\Hess S_R(I_N) = \frac{1}{N}I$). Exact Wick contraction with $[R_a,R_b] = i f_{abc} R_c$ yields $\gamma_1(S_R) = \frac{N(C_2(R)-N)}{2}$ in $C_V(\beta) = \frac{N^2-1}{2}[1 + \gamma_1/\beta + O(\beta^{-2})]$, and $N\cdot\Hess S_R(\zeta_N^k I_N) = \cos(\frac{2\pi k q(R)}{N})I$.
+
+\begin{theorem}[Universal Farkas No-Go for Character-Positive Linear Actions ($N \ge 5$)]
+For every $N \ge 4$ and every irrep $R \notin \{\mathrm{triv}, \square, \bar{\square}\}$, $C_2(R) \ge C_2(\Lambda^2) = \frac{2(N-2)(N+1)}{N} > N$, hence $\gamma_1(S_R) \ge \frac{N^2-2N-4}{2} > 0$. Consequently:
+\begin{enumerate}
+  \item On $\SU(4)$, $V_\lambda = (1-\lambda)S_W + \lambda\Vext$ has exact feasible window $\lambda \in (0, \frac{3}{5}]$ eliminating center degeneracy without $C_V$ overshoot.
+  \item For every $N \ge 5$ and every normalized character-positive linear action $S = \sum_{R\neq\mathrm{triv}} w_R S_R$ ($w_R \ge 0$, $\sum w_R = 1$), the rational Farkas certificate $(1, \frac{1}{2})$ yields
+  \[
+    N\cdot\Hess S(\zeta_N I_N) + \frac{1}{2}\,\gamma_1(S) \;\ge\; \frac{\sqrt{5}-2}{4} > \frac{1}{20} > 0 \qquad \text{unconditionally.}
+  \]
+  \item \emph{Heat-Kernel Escape:} The Boltzmann-level character-positive heat kernel $K_t(U) = \sum_R d_R e^{-t C_2(R)}\chi_R(U)$ ($t = \frac{N}{2\beta}$) bypasses this linear obstruction: on $\SU(5)$, both $\Hess S_{\mathrm{HK}}(\zeta_5 I_5) \prec 0$ and $\Hess S_{\mathrm{HK}}(\zeta_5^2 I_5) \prec 0$ for all $\beta > 2.3699$, while $C_V^{\mathrm{dual}}(\beta) = 12 + O(e^{-2\pi^2\beta/5})$ has $0.000\%$ overshoot.
+\end{enumerate}
+\end{theorem}
+
+\section{Cubic-Free $K_4$ 2-Loop Sunset Absorption and Balaban Exponent Upgrade}
+
+\begin{theorem}[Exact All-$N$ 2-Loop Free Energy, Global Coercivity SOS, and $g^{-2/3} \to g^{-1}$ Upgrade]
+On the index-4 $K_4$ cell ($Z_{K_4}(g) = \int_{\SU(N)^3} \exp(-\frac{2N}{g^2}\sum_{t=1}^4 V(U_t))\,dU_1 dU_2 dU_3$):
+\begin{enumerate}
+  \item \emph{Exact 2-Loop Sunset Absorption ($T_{\mathrm{path}} \equiv T_{\mathrm{star}}$):} The non-Abelian 2-loop sum is $-\frac{1}{16}N(N^2-1)$ in both trees: $T_{\mathrm{star}}$ gives $-\frac{3}{32} + 0 + \frac{1}{32}$ (cubic sunset), while $T_{\mathrm{path}}$ gives $-\frac{5}{48} + \frac{1}{24} + 0$ (zero sunset). Total 2-loop free energies are
+  \[
+    F_2(K_4, \Vext) = \frac{(N^2-1)(3N^2-8N+3)}{128}, \qquad
+    F_2(K_4, S_W) = \frac{(N^2-1)(2N^2-9)}{64N},
+  \]
+  matching identically at $N=2$ ($-\frac{3}{128}$) and $N=3$ ($+\frac{3}{8}$) and splitting by $\frac{225}{256}$ at $N=4$.
+  \item \emph{Exact Global $\SU(N)^3$ Coercivity SOS:} Setting $x_i = U_i - I_N$, $\sum_{t=1}^4 d_{\mathrm{HS}}(U_t, I_N)^2 \equiv x^\top H_{\mathrm{path}} x$ globally with exact rational SOS certificates $Q \ge \|x_3\|^2$, $Q \ge \frac{4}{3}\|x_1\|^2$, and $Q \ge \frac{7}{12}\sum_{i=1}^3 \|x_i\|^2$ ($LDL^\top$ diagonal $(\frac{17}{12}, \frac{17}{12}, \frac{1}{204})$).
+  \item \emph{Balaban Small-Field Advantage:} Because $T_{\mathrm{path}}$ is cubic-free ($\rho_{\max}\sim g^{1/2}$ vs.\ $g^{2/3}$ on $\mathbb{Z}^4$ $B_2$), the large-field suppression barrier upgrades from $\exp(-c/g^{2/3})$ to $\exp(-c/g)$, expanding the 1-step small-field contraction radius $g_{\mathrm{small}}$ by $16{,}200\times$--$78{,}300\times$ across $\SU(2)$--$\SU(4)$.
+  \item \emph{Exact 1-Loop Background Shift:} $\Delta_{\text{1-loop}}(1/g^2)|_{S_W} = -\frac{4N^2-3}{16N}$ vs.\ $\Delta_{\text{1-loop}}(1/g^2)|_{\Vext} = -\frac{N^2+4N+1}{32}$.
+\end{enumerate}
+\end{theorem}
+
+\section{Center-Vortex Invariance and Non-Flat Global O'Neill Thresholds}
+
+\begin{theorem}[Center-Vortex Invariance and Exact Non-Flat $K_4$ Minima]
+Because $\operatorname{Ad}_{z_e U_e} \equiv \operatorname{Ad}_{U_e}$ on $\mathfrak{su}(N)$ for every center flip $z \in Z(\SU(N))^{|E|}$, the O'Neill--Faddeev--Popov gauge-orbit curvature satisfies $\Ric_{\mathrm{BE}}^{\mathrm{phys}}(z\cdot U) \equiv \Ric_{\mathrm{BE}}^{\mathrm{phys}}(U)$ identically for every graph $\Gamma$ and every $\SU(N)$---preserving the full infinite-volume 4D excess ($1.678\,\Ric_P$ on $\mathbb{Z}^4$, $1.196\,\Ric_P$ on $D_4$) on every $\mathbb{Z}_N$ $\pi$-flux configuration. On $\SU(2)$ $K_4$, exact rational non-flat $\pi/2$-flux spectra yield global principal-stratum minima $\frac{41}{20}$ ($M_{\mathrm{root}}$, $\beta_c = 0.9918$, $2.155\times$ over $P$) and $\frac{7}{3}$ ($M_{\mathrm{full}}$, $\beta_c = 1.8744$, $4.073\times$ over $P$).
+\end{theorem}
+
+\section{Antipodal Cut-Locus Burgers-Shock Obstruction of Polchinski--BBD Flow and 4D $\mathbb{Z}_2|\SO(3)$ No-Go}
+
+\begin{theorem}[Antipodal Cut-Locus Burgers-Shock Obstruction]
+On a compact Lie group $G$ with heat flow $V_t = -\log(e^{t\Delta_G}e^{-V_0})$, the Riemannian Polchinski--BBD bound $C_{\mathrm{LS}}(\mu_0) \le 2\int_0^\infty \exp(-2\int_0^t \inf_G \lambda_{\min}(\Ric_G + 2\Hess V_s)\,ds)\,dt$ beats Holley--Stroock by $400\times$--$2000\times$ at intermediate $\SU(3)$ ($\beta = 6$--$10$), but at large $\beta$ suffers a supercritical caustic shock at the antipodal cut locus $-I$ ($t_* = \frac{\pi}{4\beta}$, $m_{\mathrm{worst}} \sim -\frac{1}{3}\beta^2$ on $\SU(2)$), forcing exact asymptotic exponents:
+\[
+  \lim_{\beta\to\infty}\frac{\log C_{\mathrm{LS}}^{\mathrm{BBD}}(\SU(2);\beta)}{\beta} = \frac{8}{3} > 2, \qquad
+  \lim_{\beta\to\infty}\frac{\log C_{\mathrm{LS}}^{\mathrm{BBD}}(\SU(3);\beta)}{\beta} = \frac{16}{9} > \frac{3}{2},
+\]
+and $\ge \frac{8}{3} n_p$ per flipped link on coupled lattices ($16$ on $\mathbb{Z}^4$, $\frac{64}{3}$ on $D_4$). Independently, conditional $\mathbb{Z}_2|\SO(3)$ disintegration fails via the $\SO(3)$ equator cusp $V''(\pi/2)=-\beta^2$ ($\beta=\sqrt{2}$), $e^{-\beta}$ collapse at the frustrated $K_4$ vortex, and first-order 4D $\mathbb{Z}_2$ deconfinement crossing at $\beta_*^{\mathbb{Z}^4} \approx 0.97$ ($J_c = 0.4407$) and $\beta_*^{D_4} \approx 0.63$ ($J_c = 0.278 \pm 0.005$).
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth,
+  height=4.6cm,
+  xlabel={$\beta$ ($\SU(2)$ 1-plaquette)},
+  ylabel={$\log C_{\mathrm{LS}} / \beta$},
+  xmin=1, xmax=100,
+  ymin=0, ymax=3.0,
+  grid=major,
+  legend pos=south east,
+  title={Polchinski--BBD Burgers shock vs.\ Holley--Stroock}
+]
+\addplot[blue!75!black, thick, mark=*] coordinates {(1,0.038) (2,0.593) (5,1.366) (10,1.860) (25,2.267) (50,2.439) (100,2.539)};
+\addlegendentry{{Polchinski--BBD $\to 8/3$}}
+\addplot[red!75!black, dashed, thick, domain=1:100] {2.0};
+\addlegendentry{{Holley--Stroock $= 2$}}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth,
+  height=4.6cm,
+  xlabel={Group rank $N$},
+  ylabel={Exact $\gamma_1(\Lambda^2) = \frac{N^2-2N-4}{2}$},
+  xmin=4, xmax=8,
+  ymin=0, ymax=24,
+  grid=major,
+  title={Second-lowest Casimir barrier ($N \ge 4$)}
+]
+\addplot[teal!80!black, thick, mark=square*] coordinates {(4,2) (5,5.5) (6,10) (7,15.5) (8,22)};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: exact $\SU(2)$ Polchinski--BBD rate $\log C_{\mathrm{LS}}^{\mathrm{BBD}}/\beta$ beating Holley--Stroock for $\beta \lesssim 10.5$ before crossing $2$ toward the cut-locus shock limit $8/3$. Right: second-lowest Casimir specific-heat barrier $\gamma_1(\Lambda^2)$ driving the universal Farkas no-go for all $N \ge 5$.}
+\end{figure}
+
+\section{Epistemic Boundaries and Strategic Escape}
+
+All algebraic claims are verified in Lean 4.36.0 (\texttt{9/9}, 0 \texttt{sorry}, 0 \texttt{Classical.choice}), AST-pure zero-float $\mathbb{Z}/\mathbb{Q}$ (\texttt{8/8}, \texttt{SHA256-16: b90f74689ab456ad}), and 5/5 adversarial \texttt{pytest} checks. These obstructions prove that overcoming Wall \#1 requires functional inequalities immune to the $e^{-2\beta}$-rare antipodal cut locus---specifically local ball-restricted LSI coupled to Cattiaux--Guillin--Wang--Wu (CGWW) Lyapunov exit-time bounds---and do not solve the 4D continuum Yang--Mills Millennium Problem.
+
+\begin{thebibliography}{9}
+\bibitem{Eriksson2026e} L.~Eriksson, \emph{ym-d4-os-oneill-vext-multiscale}, GitHub (2026), \url{https://github.com/lluiseriksson/ym-d4-os-oneill-vext-multiscale}.
+\bibitem{BBD2024} R.~Bauerschmidt, T.~Bodineau, and B.~Dagallier, \emph{Stochastic dynamics and the Polchinski equation}, Probab.\ Surv.\ (2024).
+\end{thebibliography}
+
+\end{document}
